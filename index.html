@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NOXUS SMP — Survive the Darkness</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --red:        #8B0000;
+  --red-mid:    #B01010;
+  --red-bright: #D42020;
+  --red-fire:   #E84040;
+  --red-glow:   rgba(232,64,64,0.35);
+  --black:      #060404;
+  --void:       #0C0808;
+  --coal:       #141010;
+  --ash:        #1E1818;
+  --bone:       #D8CCBC;
+  --parchment:  #EAE0CC;
+  --gold:       #C8A440;
+  --gold-dim:   rgba(200,164,64,0.6);
+  --green:      #22c55e;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-body:  'Crimson Pro', Georgia, serif;
+  --font-ui:    'Rajdhani', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--bone);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--void); }
+::-webkit-scrollbar-thumb { background: var(--red); }
+
+/* ══ NAV ══ */
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  transition: background 0.4s, border-color 0.4s;
+}
+#navbar.scrolled {
+  background: rgba(6,4,4,0.94);
+  border-bottom: 1px solid rgba(139,0,0,0.4);
+  backdrop-filter: blur(16px);
+}
+.nav-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem; height: 64px;
+}
+.nav-logo {
+  font-family: var(--font-pixel); font-size: 0.7rem;
+  color: #fff;
+  text-shadow: 2px 2px 0 var(--red), 4px 4px 0 rgba(139,0,0,0.4);
+  letter-spacing: 0.05em; line-height: 1; text-decoration: none;
+}
+.nav-logo span { color: var(--red-fire); }
+.nav-links { display: flex; align-items: center; gap: 2.5rem; list-style: none; }
+.nav-links a {
+  font-family: var(--font-ui); font-size: 0.8rem; font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: rgba(216,204,188,0.7); text-decoration: none; transition: color 0.2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -3px; left: 0; right: 100%;
+  height: 1px; background: var(--red-fire); transition: right 0.25s;
+}
+.nav-links a:hover { color: #fff; }
+.nav-links a:hover::after { right: 0; }
+.nav-cta {
+  font-family: var(--font-pixel); font-size: 0.5rem; letter-spacing: 0.05em;
+  color: #fff; background: var(--red); border: 2px solid var(--red-bright);
+  padding: 0.6rem 1.2rem; text-decoration: none;
+  clip-path: polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.nav-cta:hover { background: var(--red-bright); box-shadow: 0 0 20px var(--red-glow); }
+.hamburger { display: none; cursor: pointer; color: var(--bone); }
+.mob-menu {
+  display: none; position: fixed; top: 64px; left: 0; right: 0;
+  background: rgba(6,4,4,0.97); border-bottom: 1px solid rgba(139,0,0,0.3);
+  z-index: 199; padding: 1.5rem 2rem; flex-direction: column; gap: 1.25rem;
+}
+.mob-menu.open { display: flex; }
+.mob-menu a { font-family: var(--font-ui); font-size: 0.9rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(216,204,188,0.75); text-decoration: none; }
+@media (max-width: 768px) {
+  .nav-links, .nav-cta { display: none; }
+  .hamburger { display: block; }
+}
+
+/* ══ HERO — IMAGE BACKGROUND ══ */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+}
+
+/* ── IMAGE BG: swap this src for your actual screenshot ── */
+.hero-bg-image {
+  position: absolute; inset: 0; z-index: 0;
+  background-color: #0a0505; /* fallback while no image */
+  /* REPLACE THE LINE BELOW with your image */
+   background-image: url('https://media.discordapp.net/attachments/1462865529013276774/1496013146895159356/image.png?ex=69e85650&is=69e704d0&hm=b041f6024b75965875e77ff7066e9d17be9d09d7f705eb14c7caa1d2922bebde&=&format=webp&quality=lossless&width=1552&height=873'); 
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Subtle grain overlay for texture */
+.hero-bg-image::after {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.3; pointer-events: none;
+}
+
+.hero-overlay {
+  position: absolute; inset: 0; z-index: 1;
+  background:
+    linear-gradient(90deg,
+      rgba(6,4,4,0.92) 0%,
+      rgba(6,4,4,0.72) 38%,
+      rgba(6,4,4,0.30) 65%,
+      rgba(6,4,4,0.10) 100%
+    ),
+    linear-gradient(180deg,
+      rgba(6,4,4,0.55) 0%,
+      transparent 20%,
+      transparent 65%,
+      rgba(6,4,4,0.92) 100%
+    );
+}
+
+.hero-left {
+  position: relative; z-index: 10;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 8rem 3rem 4rem 5rem;
+}
+.hero-right {
+  position: relative; z-index: 10;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 0 3rem 4rem 2rem; align-items: flex-end;
+}
+
+.server-eyebrow {
+  font-family: var(--font-pixel); font-size: 0.5rem;
+  color: var(--red-fire); letter-spacing: 0.2em; text-transform: uppercase;
+  margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.75rem;
+}
+.eyebrow-line { flex: 1; max-width: 80px; height: 1px; background: var(--red); }
+
+.hero-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(2rem, 5.5vw, 4.5rem);
+  line-height: 1.25; color: #fff;
+  text-shadow: 4px 4px 0 var(--red), 8px 8px 0 rgba(139,0,0,0.5), 0 0 60px rgba(200,40,40,0.4);
+  margin-bottom: 0.4rem; letter-spacing: 0.04em;
+}
+.hero-title .accent {
+  color: var(--red-fire);
+  text-shadow: 4px 4px 0 #7a0000, 8px 8px 0 rgba(100,0,0,0.5), 0 0 80px rgba(232,64,64,0.6);
+}
+.hero-tagline {
+  font-family: var(--font-pixel); font-size: 0.5rem;
+  color: rgba(216,204,188,0.55); letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 2rem; line-height: 2;
+}
+.hero-desc {
+  font-family: var(--font-body); font-size: 1.15rem; line-height: 1.85;
+  color: rgba(216,204,188,0.75); max-width: 440px; font-style: italic;
+  margin-bottom: 2.5rem; font-weight: 300;
+}
+.ip-block { display: flex; align-items: stretch; margin-bottom: 2rem; max-width: 420px; }
+.ip-label {
+  font-family: var(--font-pixel); font-size: 0.45rem; letter-spacing: 0.1em;
+  background: var(--red); color: #fff; padding: 0 1rem;
+  display: flex; align-items: center; white-space: nowrap;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%);
+}
+.ip-value {
+  font-family: 'Courier New', monospace; font-size: 0.85rem; color: var(--red-fire);
+  background: rgba(139,0,0,0.15); border: 1px solid rgba(139,0,0,0.4); border-left: none;
+  padding: 0.7rem 1rem; flex: 1; letter-spacing: 0.1em; cursor: pointer;
+  transition: background 0.2s; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+}
+.ip-value:hover { background: rgba(139,0,0,0.25); }
+.copy-hint { font-family: var(--font-ui); font-size: 0.65rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(216,204,188,0.35); }
+.hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+.btn-pixel {
+  font-family: var(--font-pixel); font-size: 0.5rem; letter-spacing: 0.05em;
+  text-decoration: none; padding: 1rem 1.75rem;
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  transition: transform 0.15s, box-shadow 0.2s;
+}
+.btn-pixel:hover { transform: translateY(-2px); }
+.btn-pixel-primary {
+  background: var(--red-mid); color: #fff; border: 2px solid var(--red-fire);
+  clip-path: polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+}
+.btn-pixel-primary:hover { background: var(--red-bright); box-shadow: 0 0 30px rgba(220,32,32,0.5); }
+.btn-pixel-ghost {
+  background: transparent; color: var(--bone); border: 2px solid rgba(216,204,188,0.3);
+  clip-path: polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+}
+.btn-pixel-ghost:hover { border-color: var(--red-fire); color: var(--red-fire); }
+
+.status-panel {
+  background: rgba(6,4,4,0.75); border: 1px solid rgba(139,0,0,0.35);
+  backdrop-filter: blur(12px); padding: 1.5rem; width: 260px;
+  margin-bottom: 1.5rem; position: relative;
+}
+.status-panel::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--red-fire), transparent);
+}
+.status-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.85rem; }
+.status-row:last-child { margin-bottom: 0; }
+.status-key { font-family: var(--font-pixel); font-size: 0.4rem; color: rgba(216,204,188,0.4); letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.5; }
+.status-val { font-family: var(--font-ui); font-size: 0.85rem; font-weight: 600; color: var(--bone); letter-spacing: 0.05em; }
+.status-val.online { color: var(--green); }
+.status-val.fire { color: var(--red-fire); }
+.dot-online { display: inline-block; width: 7px; height: 7px; background: var(--green); border-radius: 50%; margin-right: 5px; box-shadow: 0 0 6px var(--green); animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 0%,100% { box-shadow: 0 0 6px var(--green); } 50% { box-shadow: 0 0 14px var(--green), 0 0 24px rgba(34,197,94,0.3); } }
+.bar-wrap { margin-top: 0.35rem; }
+.bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.06); }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--red), var(--red-fire)); }
+.bar-label { display: flex; justify-content: space-between; font-family: var(--font-ui); font-size: 0.7rem; font-weight: 500; color: rgba(216,204,188,0.45); margin-top: 0.25rem; }
+
+.scroll-hint { position: absolute; bottom: 2rem; left: 5rem; z-index: 10; display: flex; align-items: center; gap: 0.75rem; }
+.scroll-hint span { font-family: var(--font-pixel); font-size: 0.4rem; color: rgba(216,204,188,0.3); letter-spacing: 0.15em; text-transform: uppercase; }
+.scroll-arrow { display: flex; flex-direction: column; gap: 3px; animation: scrollpulse 1.8s ease-in-out infinite; }
+.scroll-arrow div { width: 12px; height: 2px; background: rgba(139,0,0,0.5); }
+.scroll-arrow div:nth-child(2) { background: rgba(180,20,20,0.6); }
+.scroll-arrow div:nth-child(3) { background: rgba(232,64,64,0.7); }
+@keyframes scrollpulse { 0%,100%{transform:translateY(0)} 50%{transform:translateY(5px)} }
+
+/* ══ SECTIONS SHARED ══ */
+.section { padding: 7rem 2rem; position: relative; }
+.section-inner { max-width: 1280px; margin: 0 auto; }
+.sec-eyebrow { font-family: var(--font-pixel); font-size: 0.45rem; color: var(--red-fire); letter-spacing: 0.25em; text-transform: uppercase; display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem; }
+.sec-line { width: 40px; height: 1px; background: var(--red); }
+.sec-title { font-family: var(--font-pixel); font-size: clamp(1rem, 3vw, 1.6rem); color: #fff; text-shadow: 3px 3px 0 var(--red), 0 0 40px rgba(139,0,0,0.3); line-height: 1.6; margin-bottom: 1.25rem; }
+.sec-desc { font-family: var(--font-body); font-size: 1.1rem; line-height: 1.9; color: rgba(216,204,188,0.65); font-style: italic; font-weight: 300; max-width: 560px; }
+.divider { height: 1px; background: linear-gradient(90deg, transparent 0%, rgba(139,0,0,0.5) 20%, rgba(232,64,64,0.7) 50%, rgba(139,0,0,0.5) 80%, transparent 100%); }
+
+/* ══ ABOUT ══ */
+#about { background: var(--void); }
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+.feature-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.feat { background: rgba(20,16,16,0.8); border: 1px solid rgba(139,0,0,0.2); padding: 1.25rem 1.25rem 1.5rem; position: relative; transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s; overflow: hidden; }
+.feat::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--red), transparent); opacity: 0; transition: opacity 0.3s; }
+.feat:hover { border-color: rgba(232,64,64,0.4); transform: translateY(-3px); box-shadow: 0 8px 30px rgba(139,0,0,0.15); }
+.feat:hover::after { opacity: 1; }
+.feat-icon { margin-bottom: 0.75rem; }
+.feat-name { font-family: var(--font-pixel); font-size: 0.45rem; color: var(--red-fire); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.5rem; line-height: 1.8; }
+.feat-text { font-family: var(--font-body); font-size: 0.9rem; line-height: 1.7; color: rgba(216,204,188,0.6); font-weight: 300; }
+.stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid rgba(139,0,0,0.2); margin-top: 4rem; background: rgba(12,8,8,0.6); }
+.stat-item { padding: 1.75rem 1.5rem; border-right: 1px solid rgba(139,0,0,0.15); text-align: center; }
+.stat-item:last-child { border-right: none; }
+.stat-num { font-family: var(--font-pixel); font-size: 1.2rem; color: var(--red-fire); text-shadow: 3px 3px 0 rgba(139,0,0,0.5), 0 0 30px rgba(232,64,64,0.3); line-height: 1.4; margin-bottom: 0.4rem; }
+.stat-lbl { font-family: var(--font-ui); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(216,204,188,0.4); }
+
+/* ══ GALLERY ══ */
+#gallery { background: var(--black); overflow: hidden; }
+.gallery-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem; }
+.gallery-grid { display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: 220px 180px; gap: 6px; }
+.g-item { position: relative; overflow: hidden; background: var(--ash); }
+.g-item:nth-child(1) { grid-column: 1 / 6; grid-row: 1; }
+.g-item:nth-child(2) { grid-column: 6 / 9; grid-row: 1; }
+.g-item:nth-child(3) { grid-column: 9 / 13; grid-row: 1 / 3; }
+.g-item:nth-child(4) { grid-column: 1 / 5; grid-row: 2; }
+.g-item:nth-child(5) { grid-column: 5 / 9; grid-row: 2; }
+.g-item svg { width: 100%; height: 100%; display: block; }
+.g-overlay { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(139,0,0,0.7) 0%, transparent 50%); opacity: 0; transition: opacity 0.3s; display: flex; flex-direction: column; justify-content: flex-end; padding: 1rem 1.25rem; }
+.g-item:hover .g-overlay { opacity: 1; }
+.g-label { font-family: var(--font-pixel); font-size: 0.45rem; color: #fff; letter-spacing: 0.08em; text-transform: uppercase; line-height: 2; }
+.g-sub { font-family: var(--font-body); font-size: 0.85rem; font-style: italic; color: rgba(255,200,180,0.75); font-weight: 300; }
+.g-item::before { content: ''; position: absolute; inset: 0; border: 1px solid rgba(232,64,64,0); transition: border-color 0.3s; z-index: 2; pointer-events: none; }
+.g-item:hover::before { border-color: rgba(232,64,64,0.5); }
+
+/* ══════════════════════════════════════════
+   SHOP — TABS: RANKS + KEYS
+══════════════════════════════════════════ */
+#shop { background: var(--void); position: relative; }
+#shop::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(100,0,0,0.07) 0%, transparent 70%); pointer-events: none; }
+
+/* Tab switcher */
+.shop-tabs {
+  display: flex; gap: 0; margin-top: 3rem; margin-bottom: 0;
+  border-bottom: 1px solid rgba(139,0,0,0.25);
+}
+.shop-tab {
+  font-family: var(--font-pixel); font-size: 0.5rem; letter-spacing: 0.08em;
+  text-transform: uppercase; padding: 0.9rem 1.75rem;
+  color: rgba(216,204,188,0.4); cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: color 0.2s, border-color 0.2s;
+  background: none; border-top: none; border-left: none; border-right: none;
+  outline: none;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.shop-tab:hover { color: var(--bone); }
+.shop-tab.active { color: var(--red-fire); border-bottom-color: var(--red-fire); }
+.shop-tab-icon { font-size: 0.7rem; line-height: 1; }
+
+.shop-panel { display: none; }
+.shop-panel.active { display: block; }
+
+/* ── RANKS GRID ── */
+.ranks-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1px; border: 1px solid rgba(139,0,0,0.2);
+  background: rgba(139,0,0,0.1); margin-top: 0;
+}
+.rank-card {
+  background: var(--void); padding: 2rem 1.75rem;
+  position: relative; transition: background 0.3s;
+  display: flex; flex-direction: column;
+}
+.rank-card:hover { background: rgba(15,8,8,0.95); }
+.rank-card.featured { background: rgba(20,4,4,0.98); }
+.rank-card::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  opacity: 0; transition: opacity 0.3s;
+}
+.rank-card:hover::after { opacity: 1; }
+.rank-card[data-color="silver"]::after { background: #A8A9AD; }
+.rank-card[data-color="gold"]::after { background: var(--gold); }
+.rank-card[data-color="diamond"]::after { background: #4A90D9; }
+.rank-card[data-color="netherite"]::after { background: linear-gradient(90deg, var(--red), var(--red-fire)); }
+.rank-icon { margin-bottom: 1.25rem; }
+.rank-name { font-family: var(--font-pixel); font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.5rem; line-height: 1.6; }
+.rank-price { font-family: var(--font-pixel); font-size: 1.1rem; color: var(--gold); margin-bottom: 0.25rem; text-shadow: 2px 2px 0 rgba(100,70,0,0.5); line-height: 1.4; }
+.rank-freq { font-family: var(--font-ui); font-size: 0.7rem; color: rgba(216,204,188,0.4); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1.75rem; }
+.rank-perks { list-style: none; flex: 1; margin-bottom: 1.75rem; }
+.rank-perks li { font-family: var(--font-body); font-size: 0.95rem; color: rgba(216,204,188,0.65); line-height: 1; padding: 0.4rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); display: flex; align-items: center; gap: 0.6rem; }
+.rank-perks li::before { content: ''; display: inline-block; width: 5px; height: 5px; background: currentColor; flex-shrink: 0; }
+.rank-perks li.highlight { color: rgba(216,204,188,0.9); }
+.rank-badge { display: inline-block; font-family: var(--font-pixel); font-size: 0.35rem; padding: 0.2rem 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1rem; position: absolute; top: 0; right: 1.5rem; clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%); }
+
+/* ── KEYS GRID ── */
+.keys-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  padding: 2rem 0 0;
+}
+
+.key-card {
+  background: rgba(12,8,8,0.8);
+  border: 1px solid rgba(139,0,0,0.2);
+  padding: 2rem 1.75rem;
+  position: relative;
+  transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.key-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--key-accent, var(--red));
+  opacity: 0.7;
+}
+.key-card::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% -10%, var(--key-glow, rgba(139,0,0,0.08)) 0%, transparent 70%);
+  pointer-events: none;
+}
+.key-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px var(--key-glow, rgba(139,0,0,0.15));
+  border-color: var(--key-accent, rgba(139,0,0,0.5));
+}
+
+/* key tier color vars */
+.key-card[data-tier="vote"]   { --key-accent: #4A90D9; --key-glow: rgba(74,144,217,0.15); }
+.key-card[data-tier="common"] { --key-accent: #A8A9AD; --key-glow: rgba(168,169,173,0.12); }
+.key-card[data-tier="rare"]   { --key-accent: #C9A84C; --key-glow: rgba(201,168,76,0.15); }
+.key-card[data-tier="epic"]   { --key-accent: #9B59B6; --key-glow: rgba(155,89,182,0.18); }
+.key-card[data-tier="legendary"] { --key-accent: var(--red-fire); --key-glow: rgba(232,64,64,0.2); }
+
+.key-icon-wrap {
+  display: flex; align-items: center; justify-content: center;
+  width: 72px; height: 72px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 1.25rem;
+  position: relative; z-index: 1;
+}
+.key-tier-badge {
+  font-family: var(--font-pixel); font-size: 0.35rem; letter-spacing: 0.1em;
+  text-transform: uppercase; padding: 0.25rem 0.6rem;
+  color: #fff; display: inline-block; margin-bottom: 0.75rem;
+  background: var(--key-accent); position: relative; z-index: 1;
+}
+.key-name {
+  font-family: var(--font-pixel); font-size: 0.65rem;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--key-accent); margin-bottom: 0.4rem; line-height: 1.6;
+  position: relative; z-index: 1;
+}
+.key-desc {
+  font-family: var(--font-body); font-size: 0.95rem; font-style: italic;
+  color: rgba(216,204,188,0.55); font-weight: 300; line-height: 1.6;
+  margin-bottom: 1.25rem; position: relative; z-index: 1;
+}
+.key-price-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.25rem; position: relative; z-index: 1;
+}
+.key-price {
+  font-family: var(--font-pixel); font-size: 0.9rem;
+  color: var(--gold); text-shadow: 1px 1px 0 rgba(100,70,0,0.5);
+}
+.key-per {
+  font-family: var(--font-ui); font-size: 0.7rem; font-weight: 500;
+  color: rgba(216,204,188,0.35); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.key-drops {
+  list-style: none; margin-bottom: 1.75rem; position: relative; z-index: 1;
+}
+.key-drops li {
+  font-family: var(--font-body); font-size: 0.9rem;
+  color: rgba(216,204,188,0.6); padding: 0.35rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  display: flex; align-items: center; gap: 0.6rem; line-height: 1;
+}
+.key-drops li .drop-chance {
+  margin-left: auto;
+  font-family: var(--font-ui); font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.06em; color: var(--key-accent); opacity: 0.8;
+}
+.key-drops li::before {
+  content: ''; width: 5px; height: 5px; background: var(--key-accent); flex-shrink: 0;
+}
+.key-qty {
+  display: flex; align-items: center; gap: 0.5rem;
+  position: relative; z-index: 1;
+}
+.qty-btn {
+  width: 32px; height: 32px; background: rgba(139,0,0,0.2); border: 1px solid rgba(139,0,0,0.3);
+  color: var(--bone); font-family: var(--font-pixel); font-size: 0.6rem;
+  cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center;
+}
+.qty-btn:hover { background: rgba(139,0,0,0.4); }
+.qty-num {
+  font-family: var(--font-pixel); font-size: 0.55rem;
+  color: var(--bone); min-width: 24px; text-align: center; line-height: 2;
+}
+.key-btn { flex: 1; position: relative; z-index: 1; }
+
+.keys-note {
+  margin-top: 2rem;
+  padding: 1.25rem 1.5rem;
+  background: rgba(12,8,8,0.6);
+  border: 1px solid rgba(139,0,0,0.15);
+  border-left: 3px solid var(--red);
+  font-family: var(--font-body); font-size: 0.95rem; font-style: italic;
+  color: rgba(216,204,188,0.5); font-weight: 300; line-height: 1.7;
+}
+.keys-note strong { color: var(--bone); font-style: normal; font-weight: 400; }
+
+/* ══ STAFF ══ */
+#staff { background: var(--black); }
+.council { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1px; background: rgba(139,0,0,0.12); border: 1px solid rgba(139,0,0,0.2); }
+.staff-member { background: var(--black); padding: 1.75rem 1.25rem 1.5rem; text-align: center; transition: background 0.3s; position: relative; }
+.staff-member:hover { background: rgba(15,8,8,0.9); }
+.staff-member::after { content: ''; position: absolute; top: 0; left: 25%; right: 25%; height: 1px; background: var(--red); opacity: 0; transition: opacity 0.3s, left 0.3s, right 0.3s; }
+.staff-member:hover::after { opacity: 1; left: 0; right: 0; }
+
+/* ── Minecraft head from skinmc.net ── */
+.mc-head {
+  width: 64px; height: 64px; margin: 0 auto 1rem;
+  image-rendering: pixelated;
+  /* remove distortion */
+  display: block;
+  /* slight depth shadow */
+  filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.6));
+  transition: transform 0.3s, filter 0.3s;
+}
+.staff-member:hover .mc-head {
+  transform: translateY(-3px) scale(1.05);
+  filter: drop-shadow(2px 6px 12px rgba(139,0,0,0.4)) drop-shadow(0 0 8px var(--red-fire));
+}
+
+.staff-role-tag { font-family: var(--font-pixel); font-size: 0.35rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.2rem 0.5rem; border: 1px solid; display: inline-block; margin-bottom: 0.6rem; line-height: 2; }
+.staff-name-text { font-family: var(--font-ui); font-size: 0.9rem; font-weight: 600; color: var(--parchment); letter-spacing: 0.05em; }
+.staff-desc { font-family: var(--font-body); font-size: 0.8rem; font-style: italic; color: rgba(216,204,188,0.4); margin-top: 0.25rem; }
+.staff-cta { margin-top: 3rem; border: 1px solid rgba(139,0,0,0.25); background: rgba(12,8,8,0.6); padding: 2.5rem 3rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; position: relative; overflow: hidden; }
+.staff-cta::before { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, transparent, var(--red-fire), transparent); }
+
+/* ══ FOOTER ══ */
+footer { background: var(--void); border-top: 1px solid rgba(139,0,0,0.25); padding: 3.5rem 2rem 2rem; }
+.footer-inner { max-width: 1280px; margin: 0 auto; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+.footer-brand-name { font-family: var(--font-pixel); font-size: 0.75rem; color: #fff; text-shadow: 2px 2px 0 var(--red); display: block; margin-bottom: 1rem; }
+.footer-brand-desc { font-family: var(--font-body); font-size: 0.9rem; line-height: 1.8; color: rgba(216,204,188,0.45); font-style: italic; font-weight: 300; }
+.footer-col-title { font-family: var(--font-pixel); font-size: 0.45rem; color: var(--red-fire); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 1.25rem; line-height: 2; }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+.footer-links a { font-family: var(--font-ui); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em; color: rgba(216,204,188,0.5); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--red-fire); }
+.footer-bottom { border-top: 1px solid rgba(139,0,0,0.15); padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.footer-copy { font-family: var(--font-pixel); font-size: 0.35rem; color: rgba(216,204,188,0.25); letter-spacing: 0.1em; line-height: 2; }
+
+/* ══ SCROLL REVEAL ══ */
+.sr { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+.sr.in { opacity: 1; transform: none; }
+.sr-d1 { transition-delay: 0.1s; }
+.sr-d2 { transition-delay: 0.2s; }
+.sr-d3 { transition-delay: 0.3s; }
+.sr-d4 { transition-delay: 0.4s; }
+
+/* ══ RESPONSIVE ══ */
+@media (max-width: 1024px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-right { align-items: flex-start; padding: 0 2rem 3rem 2rem; }
+  .hero-left { padding: 8rem 2rem 2rem; }
+  .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .gallery-grid { grid-template-columns: repeat(6, 1fr); grid-template-rows: 180px 160px 160px; }
+  .g-item:nth-child(1) { grid-column: 1/7; grid-row: 1; }
+  .g-item:nth-child(2) { grid-column: 1/4; grid-row: 2; }
+  .g-item:nth-child(3) { grid-column: 4/7; grid-row: 2/4; }
+  .g-item:nth-child(4) { grid-column: 1/4; grid-row: 3; }
+  .g-item:nth-child(5) { grid-column: 4/7; grid-row: 3; display: none; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .stats-bar { grid-template-columns: repeat(2,1fr); }
+  .stat-item { border-bottom: 1px solid rgba(139,0,0,0.15); }
+}
+@media (max-width: 640px) {
+  .hero-left { padding: 7rem 1.25rem 2rem; }
+  .hero-right { padding: 0 1.25rem 3rem; }
+  .hero-title { font-size: 1.4rem; }
+  .section { padding: 5rem 1.25rem; }
+  .feature-list { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .scroll-hint { left: 1.25rem; }
+  .staff-cta { flex-direction: column; }
+  .keys-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#home" class="nav-logo">NOXUS<span>_</span>SMP</a>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#shop">Shop</a></li>
+      <li><a href="#staff">Staff</a></li>
+    </ul>
+    <a href="#shop" class="nav-cta">Join Now</a>
+    <div class="hamburger" onclick="toggleNav()">
+      <svg width="22" height="16" viewBox="0 0 22 16" fill="currentColor">
+        <rect width="22" height="2"/><rect y="7" width="22" height="2"/><rect y="14" width="22" height="2"/>
+      </svg>
+    </div>
+  </div>
+</nav>
+<div class="mob-menu" id="mobMenu">
+  <a href="#home" onclick="closeNav()">Home</a>
+  <a href="#about" onclick="closeNav()">About</a>
+  <a href="#gallery" onclick="closeNav()">Gallery</a>
+  <a href="#shop" onclick="closeNav()">Shop</a>
+  <a href="#staff" onclick="closeNav()">Staff</a>
+</div>
+
+<!-- ══ HERO ══ -->
+<section id="home" class="hero">
+
+  <!-- ── IMAGE BACKGROUND ── -->
+  <!-- To use: set background-image in .hero-bg-image in CSS, or add an <img> here -->
+  <div class="hero-bg-image"></div>
+
+  <!-- Overlay gradient -->
+  <div class="hero-overlay"></div>
+
+  <!-- Left: Main content -->
+  <div class="hero-left">
+    <div class="server-eyebrow">
+      <span class="eyebrow-line"></span>
+      Philippine Minecraft Server
+    </div>
+
+    <h1 class="hero-title">
+      NOXUS<br>
+      <span class="accent">SMP</span>
+    </h1>
+
+    <p class="hero-tagline">SURVIVE THE DARKNESS — CLAIM YOUR THRONE</p>
+
+    <p class="hero-desc">
+      A semi-vanilla survival realm forged in blood and obsidian.
+      Build empires, wage wars, and carve your name into the stone
+      for eternity.
+    </p>
+
+    <div class="ip-block" onclick="copyIP(this)">
+      <div class="ip-label">SERVER IP</div>
+      <div class="ip-value">
+        <span>play.noxussmp.com</span>
+        <span class="copy-hint" id="copyHint">Copy</span>
+      </div>
+    </div>
+
+    <div class="hero-btns">
+      <a href="#shop" class="btn-pixel btn-pixel-primary">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><rect x="3" width="4" height="2"/><rect x="1" y="2" width="8" height="2"/><rect x="0" y="4" width="10" height="6"/></svg>
+        Visit Store
+      </a>
+      <a href="#about" class="btn-pixel btn-pixel-ghost">Learn More</a>
+    </div>
+  </div>
+
+  <!-- Right: Status panel -->
+  <div class="hero-right">
+    <div class="status-panel">
+      <div class="status-row">
+        <span class="status-key">Status</span>
+        <span class="status-val online"><span class="dot-online"></span>Online</span>
+      </div>
+      <div class="status-row">
+        <span class="status-key">Version</span>
+        <span class="status-val">1.20.x</span>
+      </div>
+      <div class="status-row">
+        <span class="status-key">Region</span>
+        <span class="status-val">PH — SEA</span>
+      </div>
+      <div class="status-row" style="flex-direction:column;align-items:flex-start;gap:0.4rem;">
+        <div style="display:flex;justify-content:space-between;width:100%;">
+          <span class="status-key">Players</span>
+          <span class="status-val fire">247 / 500</span>
+        </div>
+        <div class="bar-wrap" style="width:100%;">
+          <div class="bar-bg"><div class="bar-fill" style="width:49.4%"></div></div>
+          <div class="bar-label"><span>0</span><span>500</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-panel" style="width:260px;">
+      <div style="font-family:var(--font-pixel);font-size:0.4rem;color:var(--red-fire);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:1rem;line-height:2;">Quick Links</div>
+      <div style="display:flex;flex-direction:column;gap:0.5rem;">
+        <a href="#" style="text-decoration:none;display:flex;align-items:center;justify-content:space-between;font-family:var(--font-ui);font-size:0.8rem;font-weight:500;letter-spacing:0.08em;color:rgba(216,204,188,0.6);padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.04);transition:color 0.2s;" onmouseover="this.style.color='var(--red-fire)'" onmouseout="this.style.color='rgba(216,204,188,0.6)'">
+          Discord Server <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><polygon points="2,0 8,0 10,2 10,8 8,10 2,10 0,8 0,2"/></svg>
+        </a>
+        <a href="#" style="text-decoration:none;display:flex;align-items:center;justify-content:space-between;font-family:var(--font-ui);font-size:0.8rem;font-weight:500;letter-spacing:0.08em;color:rgba(216,204,188,0.6);padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.04);transition:color 0.2s;" onmouseover="this.style.color='var(--red-fire)'" onmouseout="this.style.color='rgba(216,204,188,0.6)'">
+          Vote for Us <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><polygon points="2,0 8,0 10,2 10,8 8,10 2,10 0,8 0,2"/></svg>
+        </a>
+        <a href="#shop" style="text-decoration:none;display:flex;align-items:center;justify-content:space-between;font-family:var(--font-ui);font-size:0.8rem;font-weight:500;letter-spacing:0.08em;color:rgba(216,204,188,0.6);padding:0.4rem 0;transition:color 0.2s;" onmouseover="this.style.color='var(--red-fire)'" onmouseout="this.style.color='rgba(216,204,188,0.6)'">
+          Rank Store <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><polygon points="2,0 8,0 10,2 10,8 8,10 2,10 0,8 0,2"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-arrow"><div></div><div></div><div></div></div>
+    <span>Scroll to explore</span>
+  </div>
+
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ ABOUT ══ -->
+<section id="about" class="section">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div>
+        <div class="sec-eyebrow sr"><span class="sec-line"></span>What Is Noxus</div>
+        <h2 class="sec-title sr sr-d1">FORGE YOUR<br>LEGEND HERE</h2>
+        <p class="sec-desc sr sr-d2">NoxusSMP is a dark survival realm — not just another Minecraft server. Every system is built to reward persistence, strategy, and community. Grief your enemies, build your empire, own the economy.</p>
+        <div style="margin-top:2rem;" class="sr sr-d3">
+          <div style="display:flex;flex-direction:column;gap:1rem;">
+            <div style="display:flex;align-items:center;gap:1rem;padding:1rem;background:rgba(20,16,16,0.6);border:1px solid rgba(139,0,0,0.2);">
+              <div style="font-family:var(--font-pixel);font-size:1.5rem;color:var(--red-fire);text-shadow:2px 2px 0 rgba(100,0,0,0.5);min-width:50px;line-height:1.3;">01</div>
+              <div>
+                <div style="font-family:var(--font-pixel);font-size:0.45rem;color:var(--bone);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;line-height:2;">Join the Server</div>
+                <div style="font-family:var(--font-body);font-size:0.9rem;color:rgba(216,204,188,0.55);font-weight:300;">Connect at play.noxussmp.com and spawn in the Crimson Citadel</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:1rem;padding:1rem;background:rgba(20,16,16,0.6);border:1px solid rgba(139,0,0,0.2);">
+              <div style="font-family:var(--font-pixel);font-size:1.5rem;color:var(--red-fire);text-shadow:2px 2px 0 rgba(100,0,0,0.5);min-width:50px;line-height:1.3;">02</div>
+              <div>
+                <div style="font-family:var(--font-pixel);font-size:0.45rem;color:var(--bone);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;line-height:2;">Claim Your Land</div>
+                <div style="font-family:var(--font-body);font-size:0.9rem;color:rgba(216,204,188,0.55);font-weight:300;">Use /claim to protect your territory. Start a faction or go solo</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:1rem;padding:1rem;background:rgba(20,16,16,0.6);border:1px solid rgba(139,0,0,0.2);">
+              <div style="font-family:var(--font-pixel);font-size:1.5rem;color:var(--red-fire);text-shadow:2px 2px 0 rgba(100,0,0,0.5);min-width:50px;line-height:1.3;">03</div>
+              <div>
+                <div style="font-family:var(--font-pixel);font-size:0.45rem;color:var(--bone);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;line-height:2;">Dominate</div>
+                <div style="font-family:var(--font-body);font-size:0.9rem;color:rgba(216,204,188,0.55);font-weight:300;">Rise through the ranks. Conquer events, control trade, become legend</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="feature-list sr sr-d1">
+          <div class="feat">
+            <div class="feat-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="4" y="4" width="8" height="8" fill="#8B0000"/><rect x="12" y="4" width="8" height="8" fill="#C0392B"/><rect x="4" y="12" width="8" height="8" fill="#C0392B"/><rect x="12" y="12" width="8" height="8" fill="#E74C3C"/><rect x="16" y="20" width="8" height="8" fill="#8B0000"/><rect x="8" y="20" width="8" height="8" fill="#5D0000"/></svg></div>
+            <div class="feat-name">Factions</div>
+            <div class="feat-text">Claim land, build alliances, wage war. Territory is everything in Noxus.</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="12" y="0" width="4" height="4" fill="#C9A84C"/><rect x="8" y="4" width="12" height="4" fill="#C9A84C"/><rect x="4" y="8" width="20" height="4" fill="#C9A84C"/><rect x="0" y="12" width="28" height="4" fill="#A07830"/><rect x="8" y="16" width="4" height="4" fill="#A07830"/><rect x="16" y="16" width="4" height="4" fill="#A07830"/><rect x="8" y="20" width="12" height="8" fill="#7A5A20"/></svg></div>
+            <div class="feat-name">Economy</div>
+            <div class="feat-text">Player-driven markets, auctions, and real supply/demand trading.</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="12" y="0" width="4" height="12" fill="#4A90D9"/><rect x="4" y="8" width="20" height="4" fill="#4A90D9"/><rect x="8" y="4" width="4" height="4" fill="#357ABD"/><rect x="16" y="4" width="4" height="4" fill="#357ABD"/><rect x="8" y="12" width="4" height="4" fill="#357ABD"/><rect x="16" y="12" width="4" height="4" fill="#357ABD"/><rect x="4" y="16" width="20" height="12" fill="#2B5F8A"/></svg></div>
+            <div class="feat-name">Events</div>
+            <div class="feat-text">Weekly raids, seasonal boss events, and PvP tournaments with loot.</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="4" y="16" width="8" height="8" fill="#2D5A1B"/><rect x="8" y="12" width="4" height="4" fill="#3a7a18"/><rect x="8" y="4" width="4" height="8" fill="#3a7a18"/><rect x="16" y="16" width="8" height="8" fill="#1A3D8C"/><rect x="16" y="12" width="4" height="4" fill="#2459B8"/><rect x="0" y="24" width="28" height="4" fill="#5D3A1A"/></svg></div>
+            <div class="feat-name">Custom World</div>
+            <div class="feat-text">Handcrafted biomes — haunted forests, volcanic wastelands, ruins.</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="8" y="0" width="12" height="4" fill="#A8A9AD"/><rect x="4" y="4" width="20" height="4" fill="#C0C1C5"/><rect x="4" y="8" width="4" height="16" fill="#A8A9AD"/><rect x="20" y="8" width="4" height="16" fill="#A8A9AD"/><rect x="8" y="8" width="12" height="16" fill="#D4D5D9"/><rect x="12" y="12" width="4" height="8" fill="#9a9b9f"/><rect x="4" y="24" width="20" height="4" fill="#A8A9AD"/></svg></div>
+            <div class="feat-name">Semi-Vanilla</div>
+            <div class="feat-text">Pure survival soul — no pay-to-win gear. Just raw Minecraft.</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="8" y="0" width="12" height="12" fill="#5865F2"/><rect x="0" y="12" width="28" height="4" fill="#4752C4"/><rect x="4" y="16" width="8" height="12" fill="#5865F2"/><rect x="16" y="16" width="8" height="12" fill="#5865F2"/><rect x="8" y="4" width="4" height="4" fill="#fff" opacity="0.5"/></svg></div>
+            <div class="feat-name">Discord</div>
+            <div class="feat-text">Active community of 5,000+ members. Connect, plan, conquer.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-bar sr sr-d2">
+      <div class="stat-item"><div class="stat-num">2.4K+</div><div class="stat-lbl">Registered</div></div>
+      <div class="stat-item"><div class="stat-num">180+</div><div class="stat-lbl">Factions</div></div>
+      <div class="stat-item"><div class="stat-num">99.9%</div><div class="stat-lbl">Uptime</div></div>
+      <div class="stat-item"><div class="stat-num">3 YRS</div><div class="stat-lbl">Running</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ GALLERY ══ -->
+<section id="gallery" class="section" style="padding-bottom:7rem;">
+  <div class="section-inner">
+    <div class="gallery-header">
+      <div>
+        <div class="sec-eyebrow sr"><span class="sec-line"></span>The World</div>
+        <h2 class="sec-title sr sr-d1">IN-GAME SCREENSHOTS</h2>
+      </div>
+      <p class="sec-desc sr sr-d1" style="max-width:320px;font-size:1rem;">Every corner of Noxus was built by players like you. This is what survival looks like.</p>
+    </div>
+    <div class="gallery-grid sr">
+
+      <!-- Slot 1 — wide, row 1 -->
+      <div class="g-item">
+        <img
+          src="https://media.discordapp.net/attachments/1462865529013276774/1496013146895159356/image.png?ex=69e85650&is=69e704d0&hm=b041f6024b75965875e77ff7066e9d17be9d09d7f705eb14c7caa1d2922bebde&=&format=webp&quality=lossless&width=1552&height=873"
+          alt="Noxus Citadel"
+          style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;"
+        />
+        <div class="g-overlay"><div class="g-label">Noxus Citadel</div><div class="g-sub">Server spawn &amp; capital</div></div>
+      </div>
+
+      <!-- Slot 2 — medium, row 1 -->
+      <div class="g-item">
+        <img
+          src="https://media.discordapp.net/attachments/1462865529013276774/1496013146895159356/image.png?ex=69e85650&is=69e704d0&hm=b041f6024b75965875e77ff7066e9d17be9d09d7f705eb14c7caa1d2922bebde&=&format=webp&quality=lossless&width=1552&height=873"
+          alt="Nether Bastion"
+          style="width:100%;height:100%;object-fit:cover;object-position:center right;display:block;"
+        />
+        <div class="g-overlay"><div class="g-label">Nether Bastion</div><div class="g-sub">Death awaits the brave</div></div>
+      </div>
+
+      <!-- Slot 3 — tall, spans both rows -->
+      <div class="g-item">
+        <img
+          src="https://media.discordapp.net/attachments/1462865529013276774/1496013146895159356/image.png?ex=69e85650&is=69e704d0&hm=b041f6024b75965875e77ff7066e9d17be9d09d7f705eb14c7caa1d2922bebde&=&format=webp&quality=lossless&width=1552&height=873"
+          alt="Player Fortress"
+          style="width:100%;height:100%;object-fit:cover;object-position:left center;display:block;"
+        />
+        <div class="g-overlay"><div class="g-label">Player Fortress</div><div class="g-sub">Built by faction BloodCrown</div></div>
+      </div>
+
+      <!-- Slot 4 — wide, row 2 -->
+      <div class="g-item">
+        <img
+          src="https://media.discordapp.net/attachments/1462865529013276774/1496013146895159356/image.png?ex=69e85650&is=69e704d0&hm=b041f6024b75965875e77ff7066e9d17be9d09d7f705eb14c7caa1d2922bebde&=&format=webp&quality=lossless&width=1552&height=873"
+          alt="Deep Mine"
+          style="width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block;"
+        />
+        <div class="g-overlay"><div class="g-label">Deep Mine</div><div class="g-sub">Diamond veins await</div></div>
+      </div>
+
+      <!-- Slot 5 — medium, row 2 -->
+      <div class="g-item">
+        <img
+          src="https://media.discordapp.net/attachments/1462865529013276774/1496013146895159356/image.png?ex=69e85650&is=69e704d0&hm=b041f6024b75965875e77ff7066e9d17be9d09d7f705eb14c7caa1d2922bebde&=&format=webp&quality=lossless&width=1552&height=873"
+          alt="Trader's Quarter"
+          style="width:100%;height:100%;object-fit:cover;object-position:right bottom;display:block;"
+        />
+        <div class="g-overlay"><div class="g-label">Trader's Quarter</div><div class="g-sub">The server market district</div></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════
+     SHOP — RANKS + KEYS
+══════════════════════════════════════════ -->
+<section id="shop" class="section">
+  <div class="section-inner">
+
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:2rem;margin-bottom:0.5rem;">
+      <div>
+        <div class="sec-eyebrow sr"><span class="sec-line"></span>Rank Store</div>
+        <h2 class="sec-title sr sr-d1">SUPPORT NOXUS</h2>
+        <p class="sec-desc sr sr-d2" style="max-width:450px;">All ranks are cosmetic — NoxusSMP will never sell gameplay advantages. Your support keeps the lights on.</p>
+      </div>
+      <div class="sr sr-d2" style="text-align:right;">
+        <div style="font-family:var(--font-pixel);font-size:0.4rem;color:rgba(216,204,188,0.35);letter-spacing:0.12em;text-transform:uppercase;line-height:2;margin-bottom:0.35rem;">Secure Payment via</div>
+        <div style="font-family:var(--font-ui);font-size:0.8rem;font-weight:600;letter-spacing:0.1em;color:rgba(216,204,188,0.5);">GCash · Maya · PayPal</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="shop-tabs sr">
+      <button class="shop-tab active" onclick="switchTab(event,'ranks')">
+        <span class="shop-tab-icon">⚔</span> Ranks
+      </button>
+      <button class="shop-tab" onclick="switchTab(event,'keys')">
+        <span class="shop-tab-icon">🗝</span> Crate Keys
+      </button>
+    </div>
+
+    <!-- ── RANKS PANEL ── -->
+    <div id="panel-ranks" class="shop-panel active">
+      <div class="ranks-grid sr">
+
+        <!-- Iron -->
+        <div class="rank-card" data-color="silver">
+          <div class="rank-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="6" y="6" width="28" height="28" fill="#A8A9AD"/><rect x="10" y="10" width="20" height="20" fill="#C0C1C5"/><rect x="14" y="14" width="12" height="12" fill="#D4D5D9"/><rect x="0" y="16" width="6" height="8" fill="#A8A9AD"/><rect x="34" y="16" width="6" height="8" fill="#A8A9AD"/><rect x="16" y="0" width="8" height="6" fill="#A8A9AD"/><rect x="16" y="34" width="8" height="6" fill="#A8A9AD"/></svg>
+          </div>
+          <div class="rank-name" style="color:#A8A9AD;">Iron</div>
+          <div class="rank-price">₱99</div>
+          <div class="rank-freq">One-Time</div>
+          <ul class="rank-perks">
+            <li class="highlight">[Iron] prefix tag</li>
+            <li>3 Home Points</li>
+            <li>Colored chat</li>
+            <li>2× Vote Rewards</li>
+            <li>Iron Discord role</li>
+          </ul>
+          <a href="#" class="btn-pixel btn-pixel-ghost" style="text-align:center;display:block;clip-path:none;border-color:rgba(168,169,173,0.25);">Purchase</a>
+        </div>
+
+        <!-- Gold -->
+        <div class="rank-card featured" data-color="gold">
+          <div class="rank-badge" style="background:var(--red);color:#fff;top:-1px;">POPULAR</div>
+          <div class="rank-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="16" y="0" width="8" height="8" fill="#F0C040"/><rect x="8" y="8" width="8" height="8" fill="#C9A84C"/><rect x="24" y="8" width="8" height="8" fill="#C9A84C"/><rect x="0" y="16" width="40" height="8" fill="#C9A84C"/><rect x="8" y="24" width="8" height="8" fill="#A07830"/><rect x="24" y="24" width="8" height="8" fill="#A07830"/><rect x="16" y="32" width="8" height="8" fill="#7A5A20"/></svg>
+          </div>
+          <div class="rank-name" style="color:#C9A84C;">Gold</div>
+          <div class="rank-price">₱249</div>
+          <div class="rank-freq">One-Time</div>
+          <ul class="rank-perks">
+            <li class="highlight">[Gold] prefix + glow</li>
+            <li>Everything in Iron</li>
+            <li>6 Home Points</li>
+            <li>/nick command</li>
+            <li>5× Vote Rewards</li>
+            <li class="highlight">Exclusive cosmetics</li>
+          </ul>
+          <a href="#" class="btn-pixel btn-pixel-primary" style="text-align:center;display:block;clip-path:none;">Purchase</a>
+        </div>
+
+        <!-- Diamond -->
+        <div class="rank-card" data-color="diamond">
+          <div class="rank-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="16" y="0" width="8" height="8" fill="#4A90D9"/><rect x="8" y="8" width="8" height="8" fill="#4A90D9"/><rect x="24" y="8" width="8" height="8" fill="#6BB5F0"/><rect x="0" y="16" width="8" height="8" fill="#4A90D9"/><rect x="32" y="16" width="8" height="8" fill="#4A90D9"/><rect x="8" y="24" width="8" height="8" fill="#357ABD"/><rect x="24" y="24" width="8" height="8" fill="#357ABD"/><rect x="16" y="32" width="8" height="8" fill="#2B5F8A"/></svg>
+          </div>
+          <div class="rank-name" style="color:#4A90D9;">Diamond</div>
+          <div class="rank-price">₱499</div>
+          <div class="rank-freq">One-Time</div>
+          <ul class="rank-perks">
+            <li class="highlight">[Diamond] + particles</li>
+            <li>Everything in Gold</li>
+            <li>Unlimited Homes</li>
+            <li>/fly in claimed land</li>
+            <li>10× Vote Rewards</li>
+            <li class="highlight">Priority queue</li>
+          </ul>
+          <a href="#" class="btn-pixel btn-pixel-ghost" style="text-align:center;display:block;clip-path:none;border-color:rgba(74,144,217,0.25);">Purchase</a>
+        </div>
+
+        <!-- Netherite -->
+        <div class="rank-card" data-color="netherite" style="background:rgba(25,5,5,0.98);">
+          <div class="rank-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="4" y="4" width="32" height="32" fill="#2a1a1a"/><rect x="8" y="8" width="24" height="24" fill="#3d2020"/><rect x="12" y="12" width="16" height="16" fill="#5a2a2a"/><rect x="16" y="0" width="8" height="4" fill="#8B0000"/><rect x="16" y="36" width="8" height="4" fill="#8B0000"/><rect x="0" y="16" width="4" height="8" fill="#8B0000"/><rect x="36" y="16" width="4" height="8" fill="#8B0000"/><rect x="16" y="16" width="8" height="8" fill="#E74C3C" opacity="0.8"/></svg>
+          </div>
+          <div class="rank-name" style="color:var(--red-fire);">Netherite</div>
+          <div class="rank-price">₱999</div>
+          <div class="rank-freq">Lifetime</div>
+          <ul class="rank-perks">
+            <li class="highlight">[NOXUS] prefix, animated</li>
+            <li>All previous perks</li>
+            <li>Custom join message</li>
+            <li>Discord VIP role</li>
+            <li>Name in server credits</li>
+            <li class="highlight">Direct staff access</li>
+          </ul>
+          <a href="#" class="btn-pixel btn-pixel-primary" style="text-align:center;display:block;clip-path:none;background:linear-gradient(135deg,var(--red),var(--red-bright));">Purchase</a>
+        </div>
+
+      </div>
+    </div><!-- /ranks panel -->
+
+    <!-- ── KEYS PANEL ── -->
+    <div id="panel-keys" class="shop-panel">
+
+      <div class="keys-grid sr">
+
+        <!-- Vote Key -->
+        <div class="key-card" data-tier="vote">
+          <div class="key-icon-wrap">
+            <!-- Key SVG — blue -->
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="16" width="20" height="12" fill="#4A90D9"/>
+              <rect x="8" y="20" width="12" height="4" fill="#6BB5F0"/>
+              <rect x="24" y="12" width="16" height="20" fill="#4A90D9"/>
+              <rect x="28" y="16" width="8" height="12" fill="#2B5F8A"/>
+              <rect x="30" y="18" width="4" height="8" fill="#6BB5F0" opacity="0.7"/>
+              <rect x="0" y="19" width="6" height="6" fill="#357ABD"/>
+              <rect x="8" y="28" width="4" height="4" fill="#2B5F8A"/>
+              <rect x="14" y="30" width="4" height="4" fill="#2B5F8A"/>
+            </svg>
+          </div>
+          <div class="key-tier-badge">Vote</div>
+          <div class="key-name">Vote Key</div>
+          <div class="key-desc">Earned by voting for the server. Basic loot from the vote crate.</div>
+          <div class="key-price-row">
+            <div class="key-price">FREE</div>
+            <div class="key-per">via /vote</div>
+          </div>
+          <ul class="key-drops">
+            <li>XP Bottles (×16–32)<span class="drop-chance">45%</span></li>
+            <li>Random Food Bundles<span class="drop-chance">30%</span></li>
+            <li>In-game Currency<span class="drop-chance">15%</span></li>
+            <li>Common Cosmetic<span class="drop-chance">8%</span></li>
+            <li>Rare Item<span class="drop-chance">2%</span></li>
+          </ul>
+          <a href="#" class="btn-pixel btn-pixel-ghost key-btn" style="text-align:center;display:block;clip-path:none;border-color:rgba(74,144,217,0.3);">Go Vote</a>
+        </div>
+
+        <!-- Common Key -->
+        <div class="key-card" data-tier="common">
+          <div class="key-icon-wrap">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <rect x="4" y="16" width="20" height="12" fill="#A8A9AD"/>
+              <rect x="8" y="20" width="12" height="4" fill="#D4D5D9"/>
+              <rect x="24" y="12" width="16" height="20" fill="#A8A9AD"/>
+              <rect x="28" y="16" width="8" height="12" fill="#707070"/>
+              <rect x="30" y="18" width="4" height="8" fill="#C0C1C5" opacity="0.7"/>
+              <rect x="0" y="19" width="6" height="6" fill="#909090"/>
+              <rect x="8" y="28" width="4" height="4" fill="#707070"/>
+              <rect x="14" y="30" width="4" height="4" fill="#707070"/>
+            </svg>
+          </div>
+          <div class="key-tier-badge">Common</div>
+          <div class="key-name">Common Key</div>
+          <div class="key-desc">Entry-level crate key. Good starting loot for new players.</div>
+          <div class="key-price-row">
+            <div class="key-price">₱29</div>
+            <div class="key-per">per key</div>
+          </div>
+          <ul class="key-drops">
+            <li>Enchanted Tools<span class="drop-chance">35%</span></li>
+            <li>In-game Currency (×500)<span class="drop-chance">30%</span></li>
+            <li>Common Cosmetic Tag<span class="drop-chance">20%</span></li>
+            <li>Rank Token (7-day)<span class="drop-chance">10%</span></li>
+            <li>Rare Crate Key<span class="drop-chance">5%</span></li>
+          </ul>
+          <div class="key-qty" style="margin-bottom:0.75rem;">
+            <button class="qty-btn" onclick="adjustQty(this,-1)">−</button>
+            <span class="qty-num" data-qty="1">1</span>
+            <button class="qty-btn" onclick="adjustQty(this,1)">+</button>
+            <span style="font-family:var(--font-ui);font-size:0.75rem;color:rgba(216,204,188,0.4);margin-left:auto;">= <span class="qty-total" data-price="29">₱29</span></span>
+          </div>
+          <a href="#" class="btn-pixel btn-pixel-ghost key-btn" style="text-align:center;display:block;clip-path:none;border-color:rgba(168,169,173,0.3);">Add to Cart</a>
+        </div>
+
+        <!-- Rare Key -->
+        <div class="key-card" data-tier="rare">
+          <div class="key-icon-wrap">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <rect x="4" y="16" width="20" height="12" fill="#C9A84C"/>
+              <rect x="8" y="20" width="12" height="4" fill="#F0C040"/>
+              <rect x="24" y="12" width="16" height="20" fill="#C9A84C"/>
+              <rect x="28" y="16" width="8" height="12" fill="#7A5A20"/>
+              <rect x="30" y="18" width="4" height="8" fill="#F0C040" opacity="0.6"/>
+              <rect x="0" y="19" width="6" height="6" fill="#A07830"/>
+              <rect x="8" y="28" width="4" height="4" fill="#7A5A20"/>
+              <rect x="14" y="30" width="4" height="4" fill="#7A5A20"/>
+            </svg>
+          </div>
+          <div class="key-tier-badge">Rare</div>
+          <div class="key-name">Rare Key</div>
+          <div class="key-desc">Solid rewards. High chance for enchanted gear and economy items.</div>
+          <div class="key-price-row">
+            <div class="key-price">₱79</div>
+            <div class="key-per">per key</div>
+          </div>
+          <ul class="key-drops">
+            <li>Enchanted Armor Set<span class="drop-chance">28%</span></li>
+            <li>In-game Currency (×2000)<span class="drop-chance">25%</span></li>
+            <li>Gold Rank Token (7-day)<span class="drop-chance">20%</span></li>
+            <li>Rare Cosmetic + Tag<span class="drop-chance">15%</span></li>
+            <li>Epic Crate Key<span class="drop-chance">10%</span></li>
+            <li class="highlight" style="color:rgba(201,168,76,0.9);">Extra Land Claim Block<span class="drop-chance">2%</span></li>
+          </ul>
+          <div class="key-qty" style="margin-bottom:0.75rem;">
+            <button class="qty-btn" onclick="adjustQty(this,-1)">−</button>
+            <span class="qty-num" data-qty="1">1</span>
+            <button class="qty-btn" onclick="adjustQty(this,1)">+</button>
+            <span style="font-family:var(--font-ui);font-size:0.75rem;color:rgba(216,204,188,0.4);margin-left:auto;">= <span class="qty-total" data-price="79">₱79</span></span>
+          </div>
+          <a href="#" class="btn-pixel btn-pixel-ghost key-btn" style="text-align:center;display:block;clip-path:none;border-color:rgba(201,168,76,0.3);">Add to Cart</a>
+        </div>
+
+        <!-- Epic Key -->
+        <div class="key-card" data-tier="epic">
+          <div class="key-icon-wrap">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <rect x="4" y="16" width="20" height="12" fill="#9B59B6"/>
+              <rect x="8" y="20" width="12" height="4" fill="#C39BD3"/>
+              <rect x="24" y="12" width="16" height="20" fill="#9B59B6"/>
+              <rect x="28" y="16" width="8" height="12" fill="#6C3483"/>
+              <rect x="30" y="18" width="4" height="8" fill="#C39BD3" opacity="0.6"/>
+              <rect x="0" y="19" width="6" height="6" fill="#7D3C98"/>
+              <rect x="8" y="28" width="4" height="4" fill="#6C3483"/>
+              <rect x="14" y="30" width="4" height="4" fill="#6C3483"/>
+              <!-- Sparkle -->
+              <rect x="20" y="6" width="2" height="6" fill="#C39BD3" opacity="0.7"/>
+              <rect x="17" y="9" width="8" height="2" fill="#C39BD3" opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="key-tier-badge">Epic</div>
+          <div class="key-name">Epic Key</div>
+          <div class="key-desc">High-tier drops. Rare cosmetics and premium in-game items.</div>
+          <div class="key-price-row">
+            <div class="key-price">₱149</div>
+            <div class="key-per">per key</div>
+          </div>
+          <ul class="key-drops">
+            <li>Max Enchant Netherite Gear<span class="drop-chance">20%</span></li>
+            <li>In-game Currency (×5000)<span class="drop-chance">22%</span></li>
+            <li>Diamond Rank Token (30-day)<span class="drop-chance">18%</span></li>
+            <li>Epic Particle Effect<span class="drop-chance">15%</span></li>
+            <li>Legendary Crate Key<span class="drop-chance">12%</span></li>
+            <li class="highlight" style="color:#C39BD3;">Exclusive Pet Cosmetic<span class="drop-chance">8%</span></li>
+            <li class="highlight" style="color:#C39BD3;">Custom Kill Message<span class="drop-chance">5%</span></li>
+          </ul>
+          <div class="key-qty" style="margin-bottom:0.75rem;">
+            <button class="qty-btn" onclick="adjustQty(this,-1)">−</button>
+            <span class="qty-num" data-qty="1">1</span>
+            <button class="qty-btn" onclick="adjustQty(this,1)">+</button>
+            <span style="font-family:var(--font-ui);font-size:0.75rem;color:rgba(216,204,188,0.4);margin-left:auto;">= <span class="qty-total" data-price="149">₱149</span></span>
+          </div>
+          <a href="#" class="btn-pixel btn-pixel-ghost key-btn" style="text-align:center;display:block;clip-path:none;border-color:rgba(155,89,182,0.3);">Add to Cart</a>
+        </div>
+
+        <!-- Legendary Key -->
+        <div class="key-card" data-tier="legendary" style="grid-column: span 1;">
+          <div class="key-icon-wrap">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <rect x="4" y="16" width="20" height="12" fill="#E84040"/>
+              <rect x="8" y="20" width="12" height="4" fill="#FF8080"/>
+              <rect x="24" y="12" width="16" height="20" fill="#E84040"/>
+              <rect x="28" y="16" width="8" height="12" fill="#8B0000"/>
+              <rect x="30" y="18" width="4" height="8" fill="#FF8080" opacity="0.6"/>
+              <rect x="0" y="19" width="6" height="6" fill="#C0392B"/>
+              <rect x="8" y="28" width="4" height="4" fill="#8B0000"/>
+              <rect x="14" y="30" width="4" height="4" fill="#8B0000"/>
+              <!-- Flames -->
+              <rect x="18" y="4" width="4" height="8" fill="#FF4500" opacity="0.85"/>
+              <rect x="14" y="7" width="4" height="6" fill="#FF6B00" opacity="0.7"/>
+              <rect x="22" y="7" width="4" height="5" fill="#FF4500" opacity="0.6"/>
+              <rect x="26" y="4" width="4" height="8" fill="#E84040" opacity="0.8"/>
+              <rect x="30" y="6" width="4" height="6" fill="#FF4500" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="key-tier-badge" style="background:linear-gradient(90deg,var(--red),var(--red-fire));">Legendary</div>
+          <div class="key-name">Legendary Key</div>
+          <div class="key-desc">The rarest crate. Exclusive loot that cannot be obtained anywhere else.</div>
+          <div class="key-price-row">
+            <div class="key-price">₱299</div>
+            <div class="key-per">per key</div>
+          </div>
+          <ul class="key-drops">
+            <li class="highlight" style="color:var(--red-fire);">Animated Armor Set<span class="drop-chance">15%</span></li>
+            <li class="highlight" style="color:var(--red-fire);">Exclusive Mount Cosmetic<span class="drop-chance">12%</span></li>
+            <li>In-game Currency (×15000)<span class="drop-chance">18%</span></li>
+            <li>Netherite Rank Token (30-day)<span class="drop-chance">15%</span></li>
+            <li class="highlight" style="color:var(--red-fire);">Custom Faction Banner<span class="drop-chance">12%</span></li>
+            <li class="highlight" style="color:var(--red-fire);">Blood Sword (Unique Skin)<span class="drop-chance">8%</span></li>
+            <li class="highlight" style="color:#fff;">Extra Claim Chunk (×5)<span class="drop-chance">5%</span></li>
+          </ul>
+          <div class="key-qty" style="margin-bottom:0.75rem;">
+            <button class="qty-btn" onclick="adjustQty(this,-1)">−</button>
+            <span class="qty-num" data-qty="1">1</span>
+            <button class="qty-btn" onclick="adjustQty(this,1)">+</button>
+            <span style="font-family:var(--font-ui);font-size:0.75rem;color:rgba(216,204,188,0.4);margin-left:auto;">= <span class="qty-total" data-price="299">₱299</span></span>
+          </div>
+          <a href="#" class="btn-pixel btn-pixel-primary key-btn" style="text-align:center;display:block;clip-path:none;background:linear-gradient(135deg,var(--red),var(--red-bright));">Add to Cart</a>
+        </div>
+
+      </div><!-- /keys-grid -->
+
+      <div class="keys-note sr sr-d2">
+        <strong>Crate keys are cosmetic &amp; economy only.</strong> No combat advantages are available through any crate. All loot percentages listed are approximate. Keys are non-refundable once redeemed in-game. Use <code style="font-family:'Courier New',monospace;color:var(--red-fire);">/crate</code> in-game to open crates at the spawn area.
+      </div>
+
+    </div><!-- /keys panel -->
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════
+     STAFF — skinmc.net Minecraft Heads
+══════════════════════════════════════════ -->
+<section id="staff" class="section">
+  <div class="section-inner">
+
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:4rem;align-items:start;margin-bottom:3rem;">
+      <div>
+        <div class="sec-eyebrow sr"><span class="sec-line"></span>The Council</div>
+        <h2 class="sec-title sr sr-d1">STAFF TEAM</h2>
+        <p class="sec-desc sr sr-d2" style="font-size:1rem;">Dedicated volunteers who keep Noxus fair, fun, and alive — every single day.</p>
+      </div>
+      <div class="sr sr-d1" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;align-items:start;">
+        <div style="background:rgba(139,0,0,0.08);border:1px solid rgba(139,0,0,0.2);padding:1rem;">
+          <div style="font-family:var(--font-pixel);font-size:0.4rem;color:var(--red-fire);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:0.75rem;line-height:2;">Owner</div>
+          <div style="font-family:var(--font-body);font-size:0.9rem;color:rgba(216,204,188,0.55);font-weight:300;line-height:1.6;">Full server control. Final say on all decisions.</div>
+        </div>
+        <div style="background:rgba(74,144,217,0.06);border:1px solid rgba(74,144,217,0.15);padding:1rem;">
+          <div style="font-family:var(--font-pixel);font-size:0.4rem;color:#4A90D9;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:0.75rem;line-height:2;">Admin</div>
+          <div style="font-family:var(--font-body);font-size:0.9rem;color:rgba(216,204,188,0.55);font-weight:300;line-height:1.6;">Manages server systems, economy, and events.</div>
+        </div>
+        <div style="background:rgba(34,197,94,0.05);border:1px solid rgba(34,197,94,0.12);padding:1rem;">
+          <div style="font-family:var(--font-pixel);font-size:0.4rem;color:var(--green);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:0.75rem;line-height:2;">Mod / Helper</div>
+          <div style="font-family:var(--font-body);font-size:0.9rem;color:rgba(216,204,188,0.55);font-weight:300;line-height:1.6;">Enforces rules, helps new players, handles reports.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="council sr">
+
+      <!-- Owner — xCrimsonKing -->
+      <div class="staff-member">
+        <!-- skinmc.net renders a 3D-style Minecraft head by username -->
+        <img
+          class="mc-head"
+          src="https://media.discordapp.net/attachments/1462865529013276774/1496020407491362856/600.png?ex=69e85d13&is=69e70b93&hm=906f63d12a641363177b8595e3afc3eb0caf444b3b5054242cd70127103eecdc&=&format=webp&quality=lossless&width=540&height=540"
+          alt="xCrimsonKing head"
+          onerror="this.src='https://skinmc.net/head/MHF_Steve'"
+        />
+        <div class="staff-role-tag" style="color:var(--red-fire);border-color:rgba(232,64,64,0.4);">Owner</div>
+        <div class="staff-name-text">xCrimsonKing</div>
+        <div class="staff-desc">Founder of NoxusSMP</div>
+      </div>
+
+      <!-- Co-Owner — VoidWatcher -->
+      <div class="staff-member">
+        <img
+          class="mc-head"
+          src="https://media.discordapp.net/attachments/1462865529013276774/1496020407491362856/600.png?ex=69e85d13&is=69e70b93&hm=906f63d12a641363177b8595e3afc3eb0caf444b3b5054242cd70127103eecdc&=&format=webp&quality=lossless&width=540&height=540"
+          alt="VoidWatcher head"
+          onerror="this.src='https://skinmc.net/head/MHF_Steve'"
+        />
+        <div class="staff-role-tag" style="color:#4A90D9;border-color:rgba(74,144,217,0.3);">Co-Owner</div>
+        <div class="staff-name-text">VoidWatcher</div>
+        <div class="staff-desc">Technical Lead</div>
+      </div>
+
+      <!-- Admin — GoldForge -->
+      <div class="staff-member">
+        <img
+          class="mc-head"
+          src="https://media.discordapp.net/attachments/1462865529013276774/1496020407491362856/600.png?ex=69e85d13&is=69e70b93&hm=906f63d12a641363177b8595e3afc3eb0caf444b3b5054242cd70127103eecdc&=&format=webp&quality=lossless&width=540&height=540"
+          alt="GoldForge head"
+          onerror="this.src='https://skinmc.net/head/MHF_Steve'"
+        />
+        <div class="staff-role-tag" style="color:#C9A84C;border-color:rgba(201,168,76,0.3);">Admin</div>
+        <div class="staff-name-text">GoldForge</div>
+        <div class="staff-desc">Economy Manager</div>
+      </div>
+
+      <!-- Admin — IronLeaf -->
+      <div class="staff-member">
+        <img
+          class="mc-head"
+          src="https://media.discordapp.net/attachments/1462865529013276774/1496020407491362856/600.png?ex=69e85d13&is=69e70b93&hm=906f63d12a641363177b8595e3afc3eb0caf444b3b5054242cd70127103eecdc&=&format=webp&quality=lossless&width=540&height=540"
+          alt="IronLeaf head"
+          onerror="this.src='https://skinmc.net/head/MHF_Steve'"
+        />
+        <div class="staff-role-tag" style="color:#4a9a4a;border-color:rgba(74,154,74,0.3);">Admin</div>
+        <div class="staff-name-text">IronLeaf</div>
+        <div class="staff-desc">Events Lead</div>
+      </div>
+
+      <!-- Mod — NightBlade -->
+      <div class="staff-member">
+        <img
+          class="mc-head"
+          src="https://media.discordapp.net/attachments/1462865529013276774/1496020407491362856/600.png?ex=69e85d13&is=69e70b93&hm=906f63d12a641363177b8595e3afc3eb0caf444b3b5054242cd70127103eecdc&=&format=webp&quality=lossless&width=540&height=540"
+          alt="NightBlade head"
+          onerror="this.src='https://skinmc.net/head/MHF_Steve'"
+        />
+        <div class="staff-role-tag" style="color:var(--bone);border-color:rgba(216,204,188,0.2);">Moderator</div>
+        <div class="staff-name-text">NightBlade</div>
+        <div class="staff-desc">PvP Oversight</div>
+      </div>
+
+      <!-- Mod — StormPeak -->
+      <div class="staff-member">
+        <img
+          class="mc-head"
+          src="https://media.discordapp.net/attachments/1462865529013276774/1496020407491362856/600.png?ex=69e85d13&is=69e70b93&hm=906f63d12a641363177b8595e3afc3eb0caf444b3b5054242cd70127103eecdc&=&format=webp&quality=lossless&width=540&height=540"
+          alt="StormPeak head"
+          onerror="this.src='https://skinmc.net/head/MHF_Steve'"
+        />
+        <div class="staff-role-tag" style="color:var(--bone);border-color:rgba(216,204,188,0.2);">Moderator</div>
+        <div class="staff-name-text">StormPeak</div>
+        <div class="staff-desc">Community Watch</div>
+      </div>
+
+      <!-- Helper — FernWitch -->
+      <div class="staff-member">
+        <img
+          class="mc-head"
+          src="https://media.discordapp.net/attachments/1462865529013276774/1496020407491362856/600.png?ex=69e85d13&is=69e70b93&hm=906f63d12a641363177b8595e3afc3eb0caf444b3b5054242cd70127103eecdc&=&format=webp&quality=lossless&width=540&height=540"
+          alt="FernWitch head"
+          onerror="this.src='https://skinmc.net/head/MHF_Steve'"
+        />
+        <div class="staff-role-tag" style="color:rgba(216,204,188,0.6);border-color:rgba(216,204,188,0.15);">Helper</div>
+        <div class="staff-name-text">FernWitch</div>
+        <div class="staff-desc">New Player Guide</div>
+      </div>
+
+      <!-- Helper — DustRune -->
+      <div class="staff-member">
+        <img
+          class="mc-head"
+          src="https://media.discordapp.net/attachments/1462865529013276774/1496020407491362856/600.png?ex=69e85d13&is=69e70b93&hm=906f63d12a641363177b8595e3afc3eb0caf444b3b5054242cd70127103eecdc&=&format=webp&quality=lossless&width=540&height=540"
+          alt="DustRune head"
+          onerror="this.src='https://skinmc.net/head/MHF_Steve'"
+        />
+        <div class="staff-role-tag" style="color:rgba(216,204,188,0.6);border-color:rgba(216,204,188,0.15);">Helper</div>
+        <div class="staff-name-text">DustRune</div>
+        <div class="staff-desc">Report Handler</div>
+      </div>
+
+    </div>
+
+    <!-- Note about names -->
+    <div style="margin-top:1.25rem;font-family:var(--font-body);font-size:0.85rem;font-style:italic;color:rgba(216,204,188,0.3);text-align:center;line-height:1.8;">
+      Heads load from skinmc.net using each player's Minecraft username. Replace usernames in the HTML with your actual staff's IGNs.
+    </div>
+
+    <div class="staff-cta sr sr-d2">
+      <div>
+        <div style="font-family:var(--font-pixel);font-size:0.45rem;color:var(--red-fire);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.6rem;line-height:2;">We're Recruiting</div>
+        <h3 style="font-family:var(--font-pixel);font-size:0.9rem;color:#fff;text-shadow:2px 2px 0 var(--red);line-height:1.6;margin-bottom:0.5rem;">APPLY TO JOIN THE STAFF</h3>
+        <p style="font-family:var(--font-body);font-size:1rem;color:rgba(216,204,188,0.55);font-weight:300;font-style:italic;">Looking for dedicated, active players to help moderate and grow the community.</p>
+      </div>
+      <a href="#" class="btn-pixel btn-pixel-primary">Apply Now</a>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <span class="footer-brand-name">NOXUS SMP</span>
+        <p class="footer-brand-desc">A Philippine Minecraft survival server built on conquest, community, and craftsmanship. Not affiliated with Mojang Studios.</p>
+        <div style="margin-top:1.5rem;display:flex;gap:1rem;">
+          <a href="#" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:rgba(139,0,0,0.15);border:1px solid rgba(139,0,0,0.25);color:rgba(216,204,188,0.5);transition:all 0.2s;text-decoration:none;" onmouseover="this.style.background='rgba(139,0,0,0.3)';this.style.color='var(--red-fire)'" onmouseout="this.style.background='rgba(139,0,0,0.15)';this.style.color='rgba(216,204,188,0.5)'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.03.054a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+          </a>
+          <a href="#" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:rgba(139,0,0,0.15);border:1px solid rgba(139,0,0,0.25);color:rgba(216,204,188,0.5);transition:all 0.2s;text-decoration:none;" onmouseover="this.style.background='rgba(139,0,0,0.3)';this.style.color='var(--red-fire)'" onmouseout="this.style.background='rgba(139,0,0,0.15)';this.style.color='rgba(216,204,188,0.5)'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="#060404"/></svg>
+          </a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Navigation</div>
+        <ul class="footer-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#shop">Shop</a></li>
+          <li><a href="#staff">Staff</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Community</div>
+        <ul class="footer-links">
+          <li><a href="#">Discord</a></li>
+          <li><a href="#">YouTube</a></li>
+          <li><a href="#">Vote</a></li>
+          <li><a href="#">Apply</a></li>
+          <li><a href="#">Report</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Server Info</div>
+        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+          <div style="font-family:var(--font-ui);font-size:0.8rem;font-weight:500;color:rgba(216,204,188,0.5);">
+            <span style="color:rgba(216,204,188,0.3);font-size:0.7rem;">IP</span><br>
+            <span style="font-family:'Courier New',monospace;color:var(--red-fire);">play.noxussmp.com</span>
+          </div>
+          <div style="font-family:var(--font-ui);font-size:0.8rem;font-weight:500;color:rgba(216,204,188,0.5);">
+            <span style="color:rgba(216,204,188,0.3);font-size:0.7rem;">Version</span><br>1.20.x Java
+          </div>
+          <div style="font-family:var(--font-ui);font-size:0.8rem;font-weight:500;color:rgba(216,204,188,0.5);">
+            <span style="color:rgba(216,204,188,0.3);font-size:0.7rem;">Type</span><br>Semi-Vanilla Survival
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 NOXUS SMP — NOT AFFILIATED WITH MOJANG STUDIOS</span>
+      <div style="display:flex;gap:2rem;">
+        <a href="#" style="font-family:var(--font-pixel);font-size:0.35rem;color:rgba(216,204,188,0.25);text-decoration:none;letter-spacing:0.1em;text-transform:uppercase;line-height:2;">Rules</a>
+        <a href="#" style="font-family:var(--font-pixel);font-size:0.35rem;color:rgba(216,204,188,0.25);text-decoration:none;letter-spacing:0.1em;text-transform:uppercase;line-height:2;">Privacy</a>
+        <a href="#" style="font-family:var(--font-pixel);font-size:0.35rem;color:rgba(216,204,188,0.25);text-decoration:none;letter-spacing:0.1em;text-transform:uppercase;line-height:2;">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── Nav scroll ──
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// ── Mobile nav ──
+function toggleNav() { document.getElementById('mobMenu').classList.toggle('open'); }
+function closeNav() { document.getElementById('mobMenu').classList.remove('open'); }
+
+// ── Copy IP ──
+function copyIP(el) {
+  navigator.clipboard.writeText('play.noxussmp.com').then(() => {
+    const hint = document.getElementById('copyHint');
+    hint.textContent = 'Copied!';
+    hint.style.color = '#22c55e';
+    setTimeout(() => { hint.textContent = 'Copy'; hint.style.color = ''; }, 2000);
+  });
+}
+
+// ── Shop tab switcher ──
+function switchTab(e, panel) {
+  document.querySelectorAll('.shop-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.shop-panel').forEach(p => p.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById('panel-' + panel).classList.add('active');
+  // Re-trigger scroll reveals inside newly shown panel
+  document.querySelectorAll('#panel-' + panel + ' .sr').forEach(el => {
+    if (!el.classList.contains('in')) el.classList.add('in');
+  });
+}
+
+// ── Key quantity adjuster ──
+function adjustQty(btn, delta) {
+  const wrap = btn.closest('.key-qty');
+  const numEl = wrap.querySelector('.qty-num');
+  const totalEl = wrap.querySelector('.qty-total');
+  let qty = parseInt(numEl.dataset.qty) + delta;
+  if (qty < 1) qty = 1;
+  if (qty > 99) qty = 99;
+  numEl.dataset.qty = qty;
+  numEl.textContent = qty;
+  if (totalEl) {
+    const price = parseInt(totalEl.dataset.price);
+    totalEl.textContent = '₱' + (price * qty).toLocaleString();
+  }
+}
+
+// ── Scroll reveal ──
+const srEls = document.querySelectorAll('.sr');
+const srObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); srObs.unobserve(e.target); } });
+}, { threshold: 0.08 });
+srEls.forEach(el => srObs.observe(el));
+</script>
+</body>
+</html>
